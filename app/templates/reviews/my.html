@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My Reviews</h2>
+
+<form method="get" class="mb-3">
+  <label for="status">Status:</label>
+  <select name="status" id="status">
+    <option value="" {% if not current_status %}selected{% endif %}>All</option>
+    <option value="draft" {% if current_status == "draft" %}selected{% endif %}>Draft</option>
+    <option value="submitted" {% if current_status == "submitted" %}selected{% endif %}>Submitted</option>
+    <option value="finalized" {% if current_status == "finalized" %}selected{% endif %}>Finalized</option>
+  </select>
+  <button class="btn" type="submit">Filter</button>
+  <a class="btn btn-secondary" href="{{ url_for('reviews.self_new') }}" style="margin-left:8px;">+ New Self Review</a>
+</form>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Period</th>
+      <th>Rating</th>
+      <th>Status</th>
+      <th>Updated</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in items %}
+    <tr>
+      <td>{{ r.review_type|upper }}</td>
+      <td><a href="{{ url_for('reviews.detail', id=r.id) }}">{{ r.period_start }} → {{ r.period_end }}</a></td>
+      <td>{{ r.rating or "-" }}</td>
+      <td>{{ r.status|capitalize }}</td>
+      <td>{{ r.updated_at.strftime("%Y-%m-%d %H:%M") if r.updated_at else "" }}</td>
+      <td>
+        <a href="{{ url_for('reviews.detail', id=r.id) }}">View</a>
+        {% if r.review_type == "self" and r.status != "finalized" %}
+          | <a href="{{ url_for('reviews.self_edit', id=r.id) }}">Edit</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

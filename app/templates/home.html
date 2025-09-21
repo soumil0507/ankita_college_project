@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <div class="card-header">Welcome to CEMS</div>
+  <div class="card-body">
+    <p>
+      CEMS (Cloud-based Employee Management System) streamlines HR operations: employee records, attendance,
+      and performance — accessible anywhere, with robust RBAC.
+    </p>
+    <div class="grid mt-3">
+      <div class="card">
+        <div class="card-header">What you can do</div>
+        <div class="card-body">
+          <ul>
+            <li>Employees: Clock in/out, view your attendance & profile.</li>
+            <li>Managers: Review team attendance & updates.</li>
+            <li>HR/Admin: Manage employees, review and edit attendance.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Get started</div>
+        <div class="card-body">
+          {% if current_user.is_authenticated %}
+            <a class="btn" href="{{ url_for('main.dashboard') }}">Go to Dashboard</a>
+            <a class="btn btn-secondary" href="{{ url_for('attendance.my_attendance') }}">My Attendance</a>
+          {% else %}
+            <a class="btn" href="{{ url_for('auth.login') }}">Login</a>
+            <a class="btn btn-secondary" href="{{ url_for('auth.register') }}">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mt-4 grid">
+  <div class="card">
+    <div class="card-header">Why CEMS?</div>
+    <div class="card-body">
+      <p>Centralized data, real-time insights, and scalable architecture backed by role-based security.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Security</div>
+    <div class="card-body">
+      <p>CSRF protection, password hashing, and least-privilege permissions by role.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

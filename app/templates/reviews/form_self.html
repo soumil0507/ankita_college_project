@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ title }}</h2>
+
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ form.review_type }}
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-header">Period</div>
+      <div class="card-body">
+        <label>Start</label><br>
+        {{ form.period_start(size=20) }}<br><br>
+        <label>End</label><br>
+        {{ form.period_end(size=20) }}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Summary</div>
+      <div class="card-body">
+        <label>Rating</label><br>
+        {{ form.rating() }}<br><br>
+        <label>Status</label><br>
+        {{ form.status() }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt-4">
+    <div class="card-header">Strengths</div>
+    <div class="card-body">{{ form.strengths(rows=4, style="width:100%;") }}</div>
+  </div>
+  <div class="card mt-3">
+    <div class="card-header">Improvements</div>
+    <div class="card-body">{{ form.improvements(rows=4, style="width:100%;") }}</div>
+  </div>
+  <div class="card mt-3">
+    <div class="card-header">Goals</div>
+    <div class="card-body">{{ form.goals(rows=4, style="width:100%;") }}</div>
+  </div>
+
+  <div class="mt-4">
+    <button class="btn" type="submit">{{ form.submit.label.text }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('reviews.my_reviews') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

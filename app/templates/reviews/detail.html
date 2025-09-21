@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Review #{{ r.id }}</h2>
+
+<div class="grid">
+  <div class="card">
+    <div class="card-header">Summary</div>
+    <div class="card-body">
+      <p><strong>Employee:</strong> {{ r.employee.employee_code }} — {{ r.employee.first_name }} {{ r.employee.last_name }}</p>
+      <p><strong>Type:</strong> {{ r.review_type|upper }}</p>
+      <p><strong>Period:</strong> {{ r.period_start }} → {{ r.period_end }}</p>
+      <p><strong>Rating:</strong> {{ r.rating or "-" }}</p>
+      <p><strong>Status:</strong> {{ r.status|capitalize }}</p>
+      <p><strong>Reviewer:</strong> {{ r.reviewer.email if r.reviewer else "-" }}</p>
+      <p class="small">Updated: {{ r.updated_at.strftime("%Y-%m-%d %H:%M") if r.updated_at else "" }}</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Actions</div>
+    <div class="card-body">
+      {% if r.review_type == "self" and current_user.employee_id == r.employee_id and r.status != "finalized" %}
+        <a class="btn" href="{{ url_for('reviews.self_edit', id=r.id) }}">Edit Self Review</a>
+      {% elif r.review_type == "hr" and (current_user.can('reviews:write', r.employee_id)) %}
+        <a class="btn" href="{{ url_for('reviews.hr_edit', id=r.id) }}">Edit HR Review</a>
+      {% else %}
+        <p class="small">No editable actions available.</p>
+      {% endif %}
+      <button class="btn btn-secondary mt-3" onclick="window.print()">Print</button>
+      <a class="btn mt-3" href="{{ url_for('reviews.index', employee_id=r.employee_id) }}">Back to Reviews</a>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-header">Strengths</div>
+  <div class="card-body"><pre style="white-space:pre-wrap;">{{ r.strengths or "-" }}</pre></div>
+</div>
+<div class="card mt-3">
+  <div class="card-header">Improvements</div>
+  <div class="card-body"><pre style="white-space:pre-wrap;">{{ r.improvements or "-" }}</pre></div>
+</div>
+<div class="card mt-3">
+  <div class="card-header">Goals</div>
+  <div class="card-body"><pre style="white-space:pre-wrap;">{{ r.goals or "-" }}</pre></div>
+</div>
+{% endblock %}

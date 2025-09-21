@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>{{ title or "CEMS" }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+  <header class="header">
+    <nav class="nav">
+      <a href="{{ url_for('main.home') }}"><strong>CEMS</strong></a>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+
+        {% if current_user.can('employees:read') or current_user.can('employees:write') %}
+          <a href="{{ url_for('employees.index') }}">Employees</a>
+        {% endif %}
+
+        {% if current_user.can('attendance:read') or current_user.can('attendance:write') or current_user.can('attendance:write-team') %}
+          <a href="{{ url_for('attendance.index') }}">Attendance</a>
+        {% endif %}
+
+        {% if current_user.can('reviews:read') %}
+          <a href="{{ url_for('reviews.index') }}">Reviews</a>
+        {% endif %}
+
+        <a href="{{ url_for('employees.me') }}">My Profile</a>
+        <a href="{{ url_for('attendance.my_attendance') }}">My Attendance</a>
+        <a href="{{ url_for('reviews.my_reviews') }}">My Reviews</a>
+
+        <span class="right small">Logged in as {{ current_user.email }}</span>
+        <a class="right" href="{{ url_for('auth.logout') }}">Logout</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Login</a>
+        <a href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="alerts">
+          {% for category, message in messages %}
+            <li class="alert alert-{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

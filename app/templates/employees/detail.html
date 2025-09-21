@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My Profile</h2>
+<ul>
+  <li>Name: {{ item.first_name }} {{ item.last_name }}</li>
+  <li>Code: {{ item.employee_code }}</li>
+  <li>Email: {{ item.email }}</li>
+  <li>Department: {{ item.department }}</li>
+  <li>Designation: {{ item.designation }}</li>
+  <li>Date Joined: {{ item.date_joined }}</li>
+  <li>Active: {{ "Yes" if item.is_active else "No" }}</li>
+</ul>
+
+{% if current_user.can('employees:write') or current_user.can('employees:write-self', item.id) %}
+  <p><a href="{{ url_for('employees.edit', id=item.id) }}">Edit My Profile</a></p>
+{% endif %}
+{% endblock %}

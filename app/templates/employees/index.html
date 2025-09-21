@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Employees</h2>
+
+<form method="get" style="margin-bottom: 10px;">
+  <input type="text" name="q" value="{{ q or '' }}" placeholder="Search name/email/code">
+  <button type="submit">Search</button>
+  {% if current_user.can('employees:write') %}
+    <a href="{{ url_for('employees.create') }}" style="margin-left:8px;">+ New</a>
+  {% endif %}
+</form>
+
+<table border="1" cellpadding="6" cellspacing="0" style="width:100%; max-width:100%;">
+  <tr>
+    <th>ID</th>
+    <th>Code</th>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Dept</th>
+    <th>Designation</th>
+    <th>Active</th>
+    <th>Actions</th>
+  </tr>
+  {% for e in items %}
+  <tr>
+    <td>{{ e.id }}</td>
+    <td>{{ e.employee_code }}</td>
+    <td>{{ e.first_name }} {{ e.last_name }}</td>
+    <td>{{ e.email }}</td>
+    <td>{{ e.department }}</td>
+    <td>{{ e.designation }}</td>
+    <td>{{ "Yes" if e.is_active else "No" }}</td>
+    <td>
+      {# Edit visible to HR/Admin OR self (employees:write-self) #}
+      {% if current_user.can('employees:write') or current_user.can('employees:write-self', e.id) %}
+        <a href="{{ url_for('employees.edit', id=e.id) }}">Edit</a>
+      {% endif %}
+
+      {% if current_user.can('reviews:read') %}
+        <a href="{{ url_for('reviews.index', employee_id=e.id) }}">Reviews</a>
+      {% endif %}
+
+
+      {# Delete ONLY for org-level writers (HR/Admin). Never for Employees. #}
+      {% if current_user.can('employees:write') %}
+        <form method="post"
+              action="{{ url_for('employees.delete', id=e.id) }}"
+              style="display:inline"
+              onsubmit="return confirm('Delete?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Delete</button>
+        </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

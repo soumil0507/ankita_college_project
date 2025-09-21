@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ title }}</h2>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <p>{{ form.employee_id.label }} {{ form.employee_id(min=1) }}</p>
+  <p>{{ form.work_date.label }} {{ form.work_date() }} (YYYY-MM-DD)</p>
+  <p>{{ form.check_in.label }} {{ form.check_in() }} (HH:MM 24h)</p>
+  <p>{{ form.check_out.label }} {{ form.check_out() }} (HH:MM 24h)</p>
+  <p>{{ form.status.label }} {{ form.status() }}</p>
+  <p>{{ form.notes.label }} {{ form.notes(rows=3, cols=40) }}</p>
+  <p>{{ form.submit() }}</p>
+</form>
+{% endblock %}

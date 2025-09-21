@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My Attendance</h2>
+
+<form method="post" action="{{ url_for('attendance.clock_in') }}" style="display:inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit">Clock In</button>
+</form>
+
+<form method="post" action="{{ url_for('attendance.clock_out') }}" style="display:inline; margin-left: 8px;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit">Clock Out</button>
+</form>
+
+<hr>
+<table border="1" cellpadding="6" cellspacing="0" style="width:100%; max-width:100%;">
+  <tr>
+    <th>Date</th>
+    <th>Sessions</th>
+    <th>Total</th>
+    <th>Status</th>
+    <th>Notes</th>
+  </tr>
+  {% for a in items %}
+  <tr>
+    <td>{{ a.work_date }}</td>
+    <td>
+      {% if a.punches %}
+        <ul style="margin:0; padding-left:18px;">
+          {% for p in a.punches %}
+            <li>{{ p.start_time or "-" }} &rarr; {{ p.end_time or "Active" }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {% if a.check_in or a.check_out %}
+          {{ a.check_in or "-" }} → {{ a.check_out or "-" }}
+        {% else %}
+          -
+        {% endif %}
+      {% endif %}
+    </td>
+    <td>{{ a.total_hhmm() }}</td>
+    <td>{{ a.status }}</td>
+    <td>{{ a.notes or "" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}
